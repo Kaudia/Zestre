@@ -1,0 +1,115 @@
+{
+  "zestre_format": "0.1",
+  "chest": {
+    "id": "chest-luca",
+    "title": "For Luca",
+    "created_by": "p-ana",
+    "created_at": "2027-09-14",
+    "languages": ["ro", "en"],
+    "storage_note": "Video kept as access copies (.mp4) only; no lossless masters."
+  },
+  "people": "people.json",
+  "recordings": [
+    {
+      "id": "rec-01",
+      "kind": "audio",
+      "title": "Where great-grandmother Maria's chest came from",
+      "recorded_at": "2027-09-14T18:20:00+03:00",
+      "language": "ro",
+      "prompt": "Is there an object in our family that has a story?",
+      "participants": [
+        { "person": "p-ana", "role": "speaker" }
+      ],
+      "for": ["p-luca"],
+      "topics": ["ancestors", "objects"],
+      "people_mentioned": ["p-maria", "p-elena"],
+      "origin": "recorded",
+      "files": {
+        "master": "recordings/rec-01.flac",
+        "access": "recordings/rec-01.opus",
+        "transcript": "recordings/rec-01.vtt"
+      },
+      "transcript": {
+        "method": "machine",
+        "model": "<open speech model and version>",
+        "reviewed_by_human": true
+      },
+      "sharing": { "visible_to": ["p-luca", "p-elena"], "from": "now" }
+    },
+    {
+      "id": "rec-02",
+      "kind": "video",
+      "title": "Talking about bravery, at the kitchen table",
+      "recorded_at": "2027-10-02T17:05:00+03:00",
+      "language": "ro",
+      "prompt": "Ask your child: when did you feel brave?",
+      "participants": [
+        { "person": "p-ana", "role": "speaker" },
+        {
+          "person": "p-luca",
+          "role": "speaker",
+          "minor": true,
+          "consent_by": "p-ana",
+          "review_at_adulthood": true
+        }
+      ],
+      "for": ["p-luca"],
+      "topics": ["values", "conversations"],
+      "origin": "recorded",
+      "files": {
+        "access": "recordings/rec-02.mp4",
+        "transcript": "recordings/rec-02.vtt"
+      },
+      "transcript": {
+        "method": "machine",
+        "model": "<open speech model and version>",
+        "reviewed_by_human": true
+      },
+      "sharing": { "visible_to": ["p-luca"], "from": "now" }
+    }
+  ],
+  "writings": [
+    {
+      "id": "w-01",
+      "title": "Journal, spring 2022",
+      "file": "writings/w-01.md",
+      "author": "p-ana",
+      "source": {
+        "platform": "Google Docs",
+        "original_format": "docx",
+        "imported_at": "2027-08-02"
+      },
+      "sharing": { "visible_to": ["p-luca"], "from": "2036-03-01" }
+    }
+  ],
+  "stories": [
+    {
+      "id": "ep-01",
+      "title": "What brave means",
+      "author": "p-ana",
+      "clips": [
+        { "source": "recordings/rec-02.mp4", "in": 12.4, "out": 41.0 },
+        { "source": "recordings/rec-01.opus", "in": 31.0, "out": 52.5 }
+      ],
+      "rendered": "stories/ep-01.mp4",
+      "editing": {
+        "method": "transcript-based",
+        "ai_suggestions_accepted": 4,
+        "ai_suggestions_rejected": 7,
+        "approved_by": "p-ana",
+        "approved_at": "2027-11-03"
+      }
+    }
+  ],
+  "sealed_letters": [
+    {
+      "id": "letter-18",
+      "for": ["p-luca"],
+      "wish": "To be opened on your 18th birthday.",
+      "file": "sealed/letter-18.age",
+      "trustees": ["p-irina", "p-mihai", "org-partner-ngo"],
+      "threshold": 2
+    }
+  ],
+  "integrity": "CHECKSUMS.sha256"
+}
