@@ -19,9 +19,10 @@ investigated whether I might have multiple sclerosis. My son was four.
 I didn't think about the illness. I thought about what only I could pass on to him:
 our family's history, his ancestors, memories of him, and what I have learned about
 living, through years of journaling and therapy. I wanted to record our conversations.
-I wanted to make a documentary series about us, a mother and a son. And I realised
-that my journals lived in Google Docs: if an account or a subscription lapsed, my
-writing would go with it.
+I wanted to make a documentary series about us, a mother and a son. And I realised that 
+my journals lived in Google Docs, inside an account only I could open. If something
+happened to me, the account would fall silent, and under Google's own policy, 
+an account unused for two years can be deleted with everything in it.
 
 Families used to pass their story on through objects that lasted: a dowry chest,
 a photo album, a woven cloth. Today our stories live on platforms we rent.
