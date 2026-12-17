@@ -1,0 +1,393 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Zestre: demo chest</title>
+<style>
+  :root{
+    --wood:#5b3a24; --wood-2:#7a4e30; --linen:#f7f0e4; --paper:#fffaf2;
+    --ink:#2b2118; --muted:#76665a; --line:#e3d6c3; --red:#a8322d; --gold:#b88a3e;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0}
+  body{background:var(--linen);color:var(--ink);font-family:Georgia,"Times New Roman",serif;line-height:1.55}
+  button{font:inherit;cursor:pointer}
+  .demo-banner{background:var(--ink);color:#f3e7d3;font:13px/1.4 system-ui,sans-serif;text-align:center;padding:8px 12px}
+  .stitch{height:12px;opacity:.85;background:
+    repeating-linear-gradient(45deg,var(--red) 0 3px,transparent 3px 9px),
+    repeating-linear-gradient(-45deg,var(--red) 0 3px,transparent 3px 9px)}
+  /* Intro */
+  #intro{min-height:calc(100vh - 36px);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:40px 20px}
+  #intro h1{font-size:clamp(32px,6vw,54px);margin:24px 0 6px;font-weight:normal}
+  #intro p{color:var(--muted);margin:0 0 28px}
+  .btn{background:var(--wood);color:#fff;border:0;border-radius:999px;padding:12px 26px;font-size:17px}
+  .btn:hover{background:var(--wood-2)}
+  .btn:disabled{background:#b9a99a;cursor:not-allowed}
+  .btn.ghost{background:transparent;color:var(--wood);border:1px solid var(--wood)}
+  .chest-svg{width:min(260px,70vw);height:auto}
+  .lid{transform-origin:40px 70px;transition:transform .9s ease}
+  .opening .lid{transform:rotate(-28deg)}
+  /* Main */
+  header.top{background:var(--wood);color:#fbf3e6;padding:28px 20px 0}
+  .wrap{max-width:860px;margin:0 auto}
+  header.top h2{margin:0;font-weight:normal;font-size:30px}
+  header.top .sub{color:#e3cfb4;font-size:15px;margin:4px 0 18px}
+  nav[role=tablist]{display:flex;gap:4px;flex-wrap:wrap}
+  nav[role=tablist] button{background:transparent;border:0;color:#e9d9c2;padding:10px 14px;border-radius:8px 8px 0 0;font-size:15px}
+  nav[role=tablist] button[aria-selected=true]{background:var(--linen);color:var(--ink)}
+  section.panel{padding:26px 20px 60px}
+  .card{background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:20px;margin-bottom:18px}
+  .card h3{margin:0 0 4px;font-weight:normal;font-size:21px}
+  .meta{color:var(--muted);font:13px/1.4 system-ui,sans-serif}
+  .prompt{font-style:italic;color:var(--muted);margin:10px 0}
+  .badge{display:inline-block;font:12px/1 system-ui,sans-serif;padding:6px 10px;border-radius:999px;margin:4px 6px 8px 0}
+  .badge.real{background:#e8f1e4;color:#2f5a27}
+  .badge.machine{background:#f3ece0;color:#7a5a2a}
+  audio{width:100%;margin:6px 0}
+  .missing{background:#fff3d9;border:1px dashed var(--gold);border-radius:8px;padding:10px 12px;font:14px/1.4 system-ui,sans-serif}
+  details{margin-top:10px}
+  summary{cursor:pointer;font:14px system-ui,sans-serif;color:var(--wood)}
+  .prov{font:12px/1.4 system-ui,sans-serif;color:var(--muted);margin:8px 0}
+  ol.tx{list-style:none;padding:0;margin:0}
+  ol.tx li button{display:grid;grid-template-columns:52px 1fr;gap:10px;text-align:left;width:100%;background:none;border:0;border-top:1px solid var(--line);padding:10px 4px;color:inherit}
+  ol.tx li button:hover{background:#fbf3e6}
+  .t{font:12px system-ui,sans-serif;color:var(--muted);padding-top:3px}
+  .ro{display:block}
+  .en{display:block;color:var(--muted);font-size:14px}
+  .tags span{display:inline-block;font:12px system-ui,sans-serif;border:1px solid var(--line);border-radius:999px;padding:3px 9px;margin:8px 6px 0 0;color:var(--muted)}
+  /* Family */
+  .gen{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;position:relative;padding-bottom:26px}
+  .gen:not(:last-child)::after{content:"";position:absolute;bottom:4px;left:50%;width:1px;height:18px;background:var(--gold)}
+  .person{background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:12px 16px;min-width:150px;text-align:center}
+  .person b{display:block;font-weight:normal;font-size:19px}
+  .person .meta{display:block}
+  .person .n{font:12px system-ui,sans-serif;color:var(--wood);margin-top:6px}
+  /* Letters */
+  .sealed{display:flex;gap:16px;align-items:flex-start}
+  .seal{flex:none;width:54px;height:54px;border-radius:50%;background:var(--red);color:#fff;display:flex;align-items:center;justify-content:center;font-size:24px;box-shadow:inset 0 0 0 4px #c45a50}
+  .trustees{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}
+  .trustees button{background:#fff;border:1px solid var(--line);border-radius:10px;padding:8px 12px;font-size:14px}
+  .trustees button[aria-pressed=true]{border-color:#2f5a27;background:#e8f1e4}
+  .status{font:14px system-ui,sans-serif;color:var(--muted);margin:6px 0 12px}
+  .letter{background:#fffdf8;border-left:4px solid var(--red);padding:16px 18px;margin-top:14px;white-space:pre-line}
+  .note{font:13px/1.5 system-ui,sans-serif;color:var(--muted);margin-top:12px}
+  ul.plain{padding-left:20px}
+  code{font-size:13px;background:#f1e8da;padding:1px 5px;border-radius:4px}
+  a{color:var(--wood)}
+  footer{text-align:center;font:13px system-ui,sans-serif;color:var(--muted);padding:0 20px 40px}
+  @media (prefers-reduced-motion:reduce){.lid{transition:none}}
+</style>
+</head>
+<body>
+
+<div class="demo-banner">Demo with a fictional family · Zestre Archive Format v0.1 · works offline, no account, no server</div>
+
+<section id="intro">
+  <svg class="chest-svg" viewBox="0 0 260 180" role="img" aria-label="A wooden chest">
+    <rect x="30" y="72" width="200" height="96" rx="6" fill="#6b4329"/>
+    <rect x="30" y="72" width="200" height="14" fill="#a8322d" opacity=".85"/>
+    <g fill="#f7f0e4" opacity=".9">
+      <rect x="44" y="76" width="6" height="6"/><rect x="70" y="76" width="6" height="6"/><rect x="96" y="76" width="6" height="6"/>
+      <rect x="158" y="76" width="6" height="6"/><rect x="184" y="76" width="6" height="6"/><rect x="210" y="76" width="6" height="6"/>
+    </g>
+    <rect x="116" y="100" width="28" height="30" rx="4" fill="#b88a3e"/>
+    <circle cx="130" cy="112" r="4" fill="#3b2516"/><rect x="128" y="112" width="4" height="10" fill="#3b2516"/>
+    <g class="lid">
+      <path d="M30 72 Q130 18 230 72 Z" fill="#7a4e30"/>
+      <path d="M30 72 Q130 30 230 72" fill="none" stroke="#a8322d" stroke-width="5" stroke-dasharray="6 6"/>
+    </g>
+  </svg>
+  <h1 id="intro-title">For Luca</h1>
+  <p id="intro-sub">A Zestre chest from Ana</p>
+  <button class="btn" id="open-btn">Open the chest</button>
+</section>
+
+<main id="chest" hidden>
+  <header class="top">
+    <div class="wrap">
+      <h2 id="chest-title"></h2>
+      <div class="sub" id="chest-sub"></div>
+      <nav role="tablist" aria-label="Chest sections">
+        <button role="tab" aria-selected="true" aria-controls="p-rec" id="t-rec">Recordings</button>
+        <button role="tab" aria-selected="false" aria-controls="p-fam" id="t-fam">Family</button>
+        <button role="tab" aria-selected="false" aria-controls="p-let" id="t-let">Letters for later</button>
+        <button role="tab" aria-selected="false" aria-controls="p-about" id="t-about">About this chest</button>
+      </nav>
+    </div>
+  </header>
+  <div class="stitch"></div>
+
+  <section class="panel" role="tabpanel" id="p-rec" aria-labelledby="t-rec"><div class="wrap" id="rec-list"></div></section>
+  <section class="panel" role="tabpanel" id="p-fam" aria-labelledby="t-fam" hidden><div class="wrap" id="fam"></div></section>
+  <section class="panel" role="tabpanel" id="p-let" aria-labelledby="t-let" hidden><div class="wrap" id="let"></div></section>
+  <section class="panel" role="tabpanel" id="p-about" aria-labelledby="t-about" hidden><div class="wrap" id="about"></div></section>
+
+  <footer>Zestre is open source (AGPL-3.0). This page is the chest's own offline viewer: it needs no internet and no Zestre company to exist.</footer>
+</main>
+
+<script>
+// ---- Edit this: link to your repository ----
+const REPO_URL = "https://github.com/YOUR-USERNAME/zestre";
+
+// ---- Fictional demo data (mirrors manifest.json, format v0.1) ----
+const CHEST = { title: "For Luca", from: "Ana", created: "14 September 2027", format: "0.1" };
+
+const PEOPLE = [
+  { id: "p-maria", name: "Maria", years: "1931–2009", role: "Great-grandmother", gen: 0 },
+  { id: "p-elena", name: "Elena", years: "b. 1958", role: "Grandmother", gen: 1 },
+  { id: "p-ana",   name: "Ana",   years: "b. 1986", role: "Mother · speaker", gen: 2 },
+  { id: "p-irina", name: "Irina", years: "b. 1989", role: "Aunt · trustee", gen: 2 },
+  { id: "p-luca",  name: "Luca",  years: "b. 2018", role: "Son · recipient", gen: 3 }
+];
+
+const RECORDINGS = [
+  {
+    id: "01", title: "Where great-grandmother Maria's chest came from",
+    date: "14 Sep 2027", duration: "6:52", language: "Romanian",
+    prompt: "Is there an object in our family that has a story?",
+    topics: ["ancestors", "objects"], people: ["p-maria", "p-elena"],
+    lines: [
+      [0,  "Lada asta a făcut-o străbunicul tău din lemn de nuc, în iarna lui 1950.", "Your great-grandfather made this chest from walnut wood, in the winter of 1950."],
+      [14, "Maria a țesut ștergarele dinăuntru, câte unul pentru fiecare copil pe care spera să-l aibă.", "Maria wove the towels inside, one for each child she hoped to have."],
+      [31, "Când eram mică, aveam voie s-o deschid doar de Crăciun.", "When I was little, I was only allowed to open it at Christmas."],
+      [45, "Acum e a ta. Nu trebuie să păstrezi lucrurile din ea, doar povestea.", "Now it is yours. You don't have to keep the things inside, only the story."]
+    ]
+  },
+  {
+    id: "02", title: "The day you were born",
+    date: "21 Sep 2027", duration: "4:10", language: "Romanian",
+    prompt: "What do you remember about the day your child was born?",
+    topics: ["memories of you"], people: ["p-luca"],
+    lines: [
+      [0,  "Era o dimineață de martie și ningea, deși nimeni nu se aștepta.", "It was a March morning and it was snowing, though nobody expected it."],
+      [12, "Ai plâns doar câteva secunde, apoi ai deschis ochii și te-ai uitat la lampă.", "You cried for only a few seconds, then opened your eyes and looked at the lamp."],
+      [27, "Tata a ieșit pe hol s-o sune pe bunica, dar n-a putut să vorbească.", "Your dad went into the hallway to call grandma, but couldn't speak."]
+    ]
+  },
+  {
+    id: "03", title: "Three things I believe",
+    date: "2 Oct 2027", duration: "8:05", language: "Romanian",
+    prompt: "What would you want your child to know about how to live?",
+    topics: ["values"], people: [],
+    lines: [
+      [0,  "Unu: ai voie să te răzgândești. Asta nu e slăbiciune.", "One: you are allowed to change your mind. That is not weakness."],
+      [18, "Doi: scrie. Când nu știi ce simți, scrie până afli.", "Two: write. When you don't know what you feel, write until you find out."],
+      [40, "Trei: cere ajutor mai devreme decât crezi că ai nevoie.", "Three: ask for help earlier than you think you need it."]
+    ]
+  }
+];
+
+const LETTERS = [
+  {
+    id: "L1", forName: "Luca", wish: "To be opened on your 18th birthday.",
+    threshold: 2, demo: true,
+    trustees: [
+      { id: "t1", name: "Irina", role: "Aunt" },
+      { id: "t2", name: "Mihai", role: "Godfather" },
+      { id: "t3", name: "Partner NGO", role: "Palliative care organisation" }
+    ],
+    text: "Dear Luca,\n\nIf you are reading this, two people who love you decided it was time.\n\nI don't know who you have become, and that is the best part. I only know who you were at four: you asked \"why\" about everything and never let a ladybug get hurt.\n\nKeep asking. Keep the ladybugs safe.\n\nMama"
+  },
+  {
+    id: "L2", forName: "Luca", wish: "For the day you become a parent.",
+    threshold: 2, demo: false,
+    trustees: [
+      { id: "t1", name: "Irina", role: "Aunt" },
+      { id: "t2", name: "Mihai", role: "Godfather" },
+      { id: "t3", name: "Partner NGO", role: "Palliative care organisation" }
+    ]
+  }
+];
+
+// ---- Helpers ----
+const $ = (s) => document.querySelector(s);
+const esc = (s) => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[c]));
+const personName = (id) => (PEOPLE.find(p => p.id === id) || {}).name || id;
+const fmt = (s) => Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0");
+
+// ---- Intro ----
+$("#open-btn").addEventListener("click", () => {
+  const intro = $("#intro");
+  intro.classList.add("opening");
+  const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  setTimeout(() => {
+    intro.hidden = true;
+    $("#chest").hidden = false;
+    $("#t-rec").focus();
+  }, reduce ? 0 : 900);
+});
+
+$("#chest-title").textContent = CHEST.title;
+$("#chest-sub").textContent = "From " + CHEST.from + " · created " + CHEST.created + " · " +
+  RECORDINGS.length + " recordings · " + LETTERS.length + " letters for later";
+
+// ---- Tabs ----
+const tabs = [...document.querySelectorAll('[role=tab]')];
+tabs.forEach(tab => tab.addEventListener("click", () => selectTab(tab)));
+tabs.forEach((tab, i) => tab.addEventListener("keydown", e => {
+  if (e.key === "ArrowRight" || e.key === "ArrowLeft") {
+    const next = tabs[(i + (e.key === "ArrowRight" ? 1 : tabs.length - 1)) % tabs.length];
+    selectTab(next); next.focus();
+  }
+}));
+function selectTab(tab) {
+  tabs.forEach(t => {
+    const on = t === tab;
+    t.setAttribute("aria-selected", on);
+    document.getElementById(t.getAttribute("aria-controls")).hidden = !on;
+  });
+}
+
+// ---- Recordings ----
+function renderRecordings() {
+  $("#rec-list").innerHTML = RECORDINGS.map(r => `
+    <article class="card" id="rec-${r.id}">
+      <h3>${esc(r.title)}</h3>
+      <div class="meta">${esc(r.date)} · ${esc(r.duration)} · recorded in ${esc(r.language)}</div>
+      <p class="prompt">Prompt: “${esc(r.prompt)}”</p>
+      <span class="badge real">● Recorded voice, not synthetic</span>
+      <span class="badge machine">Transcript: machine-assisted, reviewed</span>
+      <audio controls preload="metadata" data-id="${r.id}">
+        <source src="recordings/${r.id}.opus" type="audio/ogg; codecs=opus">
+        <source src="recordings/${r.id}.mp3" type="audio/mpeg">
+      </audio>
+      <p class="missing" hidden>Placeholder: add <code>recordings/${r.id}.mp3</code> (or <code>.opus</code>) to hear the real voice.</p>
+      <details>
+        <summary>Transcript (Romanian, with English translation)</summary>
+        <div class="prov">Transcribed and translated locally with an open speech model, then reviewed by a person. The audio is the speaker's own words; the text is an aid.</div>
+        <ol class="tx">
+          ${r.lines.map(([t, ro, en]) => `
+            <li><button type="button" data-seek="${t}" data-id="${r.id}" aria-label="Play from ${fmt(t)}">
+              <span class="t">${fmt(t)}</span>
+              <span><span class="ro" lang="ro">${esc(ro)}</span><span class="en">${esc(en)}</span></span>
+            </button></li>`).join("")}
+        </ol>
+      </details>
+      <div class="tags">
+        ${r.topics.map(t => `<span>${esc(t)}</span>`).join("")}
+        ${r.people.map(p => `<span>mentions ${esc(personName(p))}</span>`).join("")}
+      </div>
+    </article>`).join("");
+
+  document.querySelectorAll("audio").forEach(audio => {
+    const sources = audio.querySelectorAll("source");
+    const last = sources[sources.length - 1];
+    last.addEventListener("error", () => {
+      audio.hidden = true;
+      audio.nextElementSibling.hidden = false;
+    });
+  });
+
+  document.querySelectorAll("[data-seek]").forEach(btn => btn.addEventListener("click", () => {
+    const audio = document.querySelector(`audio[data-id="${btn.dataset.id}"]`);
+    if (!audio || audio.hidden) return;
+    audio.currentTime = Number(btn.dataset.seek);
+    audio.play().catch(() => {});
+  }));
+}
+
+// ---- Family ----
+function renderFamily() {
+  const gens = [...new Set(PEOPLE.map(p => p.gen))].sort();
+  $("#fam").innerHTML = `
+    <p class="meta" style="text-align:center;margin-bottom:20px">Stored as <code>people.json</code>, exportable to GEDCOM for any genealogy software.</p>
+    ${gens.map(g => `
+      <div class="gen">
+        ${PEOPLE.filter(p => p.gen === g).map(p => {
+          const n = RECORDINGS.filter(r => r.people.includes(p.id)).length;
+          return `<div class="person"><b>${esc(p.name)}</b><span class="meta">${esc(p.years)}</span><span class="meta">${esc(p.role)}</span>${n ? `<div class="n">in ${n} recording${n > 1 ? "s" : ""}</div>` : ""}</div>`;
+        }).join("")}
+      </div>`).join("")}`;
+}
+
+// ---- Letters ----
+function renderLetters() {
+  $("#let").innerHTML = LETTERS.map(l => `
+    <article class="card" id="letter-${l.id}">
+      <div class="sealed">
+        <div class="seal" aria-hidden="true">✶</div>
+        <div style="flex:1">
+          <h3>A letter for ${esc(l.forName)}</h3>
+          <div class="meta">Sealed · opens when ${l.threshold} of ${l.trustees.length} trustees agree</div>
+          <p class="prompt">“${esc(l.wish)}”</p>
+          ${l.demo ? `
+            <div class="trustees" role="group" aria-label="Trustees presenting their key-shares">
+              ${l.trustees.map(t => `<button type="button" aria-pressed="false" data-letter="${l.id}" data-trustee="${t.id}">${esc(t.name)} <span class="meta">· ${esc(t.role)}</span></button>`).join("")}
+            </div>
+            <div class="status" id="status-${l.id}" aria-live="polite">0 of ${l.threshold} key-shares presented</div>
+            <button class="btn" id="unseal-${l.id}" disabled>Unseal the letter</button>
+            <button class="btn ghost" id="reset-${l.id}" hidden>Seal again</button>
+            <div class="letter" id="text-${l.id}" hidden></div>
+            <p class="note">Demo only: here the trustees are simulated with buttons. In a real chest the letter is encrypted, and each trustee holds one share of the key, printed on paper or kept on their own device. Any ${l.threshold} shares together can open it; one alone cannot. No company server is involved.</p>
+          ` : `<p class="note">This one stays sealed in the demo.</p>`}
+        </div>
+      </div>
+    </article>`).join("");
+
+  LETTERS.filter(l => l.demo).forEach(l => {
+    const chosen = new Set();
+    const status = $("#status-" + l.id), unseal = $("#unseal-" + l.id), reset = $("#reset-" + l.id), text = $("#text-" + l.id);
+    const btns = document.querySelectorAll(`[data-letter="${l.id}"]`);
+    btns.forEach(b => b.addEventListener("click", () => {
+      const id = b.dataset.trustee;
+      chosen.has(id) ? chosen.delete(id) : chosen.add(id);
+      b.setAttribute("aria-pressed", chosen.has(id));
+      status.textContent = Math.min(chosen.size, l.threshold) + " of " + l.threshold + " key-shares presented" +
+        (chosen.size >= l.threshold ? " · ready to open" : "");
+      unseal.disabled = chosen.size < l.threshold;
+    }));
+    unseal.addEventListener("click", () => {
+      text.textContent = l.text;
+      text.hidden = false; unseal.hidden = true; reset.hidden = false;
+      btns.forEach(b => b.disabled = true);
+    });
+    reset.addEventListener("click", () => {
+      chosen.clear();
+      btns.forEach(b => { b.disabled = false; b.setAttribute("aria-pressed", "false"); });
+      text.hidden = true; unseal.hidden = false; unseal.disabled = true; reset.hidden = true;
+      status.textContent = "0 of " + l.threshold + " key-shares presented";
+    });
+  });
+}
+
+// ---- About ----
+function renderAbout() {
+  const repoLink = REPO_URL.includes("Kaudia") ? "" :
+    `<p><a href="${esc(REPO_URL)}">Source code and archive specification →</a></p>`;
+  $("#about").innerHTML = `
+    <div class="card">
+      <h3>What is this?</h3>
+      <p>A <i>zestre</i> is the dowry chest Romanian families handed down for generations. This is its digital equivalent: voice recordings, stories and letters that a parent leaves for their child, kept in a chest the family owns.</p>
+      <p>This demo shows a fictional family. In a real chest, the voices are the parent's own recordings.</p>
+    </div>
+    <div class="card">
+      <h3>Promises this chest keeps</h3>
+      <ul class="plain">
+        <li><b>Real voices only.</b> No synthetic voice, no chatbot of anyone, ever.</li>
+        <li><b>Honest labels.</b> Anything produced with machine help, like transcripts, is marked as such.</li>
+        <li><b>The family owns it.</b> No account, no ads, no training on these recordings.</li>
+        <li><b>It opens without us.</b> If Zestre disappears, this chest still works.</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h3>What's inside the folder</h3>
+      <ul class="plain">
+        <li><code>index.html</code>: this viewer, which works offline from a USB stick</li>
+        <li><code>manifest.json</code>, <code>people.json</code>: plain-text index and family tree</li>
+        <li><code>recordings/</code>: FLAC masters, Opus copies, WebVTT transcripts</li>
+        <li><code>sealed/</code>: encrypted letters for later</li>
+        <li><code>CHECKSUMS.sha256</code>: to check nothing has been damaged</li>
+      </ul>
+      <p class="meta">Zestre Archive Format v${esc(CHEST.format)} (draft)</p>
+      ${repoLink}
+    </div>`;
+}
+
+renderRecordings();
+renderFamily();
+renderLetters();
+renderAbout();
+</script>
+</body>
+</html>
